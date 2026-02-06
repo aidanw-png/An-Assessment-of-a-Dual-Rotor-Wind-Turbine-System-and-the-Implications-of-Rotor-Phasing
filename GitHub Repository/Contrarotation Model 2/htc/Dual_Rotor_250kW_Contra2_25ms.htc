@@ -1,0 +1,1276 @@
+begin Simulation;
+  time_stop    200;
+  solvertype   1 ;    (newmark)
+  on_no_convergence continue ;
+  logfile ./logfiles/Dual_Rotor_250kW_contra2_25ms.log ;
+;  animation ./animation/Dual_Rotor_250kW_contra2.dat;
+;
+  begin newmark;
+    deltat    0.02;  
+  end newmark;
+end simulation;
+;
+begin new_htc_structure;
+  ;beam_output_file_name  ./log/Dual_Rotor_250kW_beam.dat;                    Optional - Calculated beam properties of the bodies are written to file
+  ;body_output_file_name  ./log/Dual_Rotor_250kW_body.dat;                    Optional - Body initial position and orientation are written to file
+  ;body_eigenanalysis_file_name ./eigenfrq/Dual_Rotor_250kW_body_eigen.dat;
+  ;structure_eigenanalysis_file_name ./eigenfrq/Dual_Rotor_250kW_strc_eigen.dat 0 ;
+  ;body_matrix_output ./matrix_HAWC2/body;
+  ;system_eigenanalysis ./system_eigenfreq/contra2_eigen.dat	0	30	50;
+;----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  begin main_body;         tower 87.6m
+    name        tower ;            
+    type        timoschenko ;
+    nbodies     1 ;
+    node_distribution     c2_def ;
+    damping_posdef   0.0 0.0 0.0 3.60e-03 3.62e-03 3.30e-03 ; Mx My Mz Kx Ky Kz , M´s raises overall level, K´s raises high freguency level
+     begin timoschenko_input;
+      filename ./data/NREL_5MW_st.txt ;
+      set 1 1 ; 
+    end timoschenko_input;
+    begin c2_def;              Definition of centerline (main_body coordinates)
+      nsec 9;
+sec 1		0.0000		0.0000		0.00000		0.0000		;	x.y.z. twist
+sec 2		0.0000		0.0000		-2.16895		0.0000		;	
+sec 3		0.0000		0.0000		-4.33790		0.0000		;	
+sec 4		0.0000		0.0000		-6.50685		0.0000		;	
+sec 5		0.0000		0.0000		-9.76027		0.0000		;	
+sec 6		0.0000		0.0000		-13.01370		0.0000		;	
+sec 7		0.0000		0.0000		-15.18265		0.0000		;
+sec 8		0.0000		0.0000		-18.98000		0.0000		;	
+sec 9		0.0000		0.0000		-19.00000		0.0000		;		
+     end c2_def ;
+    end main_body;
+;
+begin main_body; arm
+	name	arm ;
+	type	timoschenko ;
+	nbodies		1 ;
+	node_distribution	c2_def ;
+	damping_posdef 0.0 0.0 0.0 3.62e-04 3.62e-04 3.62e-04 ; Mx My Mz Kx Ky Kz, needs to be tuned
+	begin timoschenko_input;
+	filename ./data/NREL_5MW_st.txt ;
+	set 6 1; flex
+	;set 2 1; stiff
+	end timoschenko_input;
+	begin c2_def;
+	nsec 17;
+	sec 1 0.0 0.0 0.0 0.0 ; x,y,z,twist
+	sec 2 0.0 0.0 0.69925 0.0;
+	sec 3 0.0 0.0 1.3985 0.0;
+	sec 4 0.0 0.0 2.09775 0.0;
+	sec 5 0.0 0.0 2.797 0.0; 
+	sec 6 0.0 0.0 5.594 0.0;
+	sec 7 0.0 0.0 8.391 0.0;
+	sec 8 0.0 0.0 11.188 0.0;
+	sec 9 0.0 0.0 13.985 0.0; mid point
+	sec 10 0.0 0.0 16.782 0.0; 0.6
+	sec 11 0.0 0.0 19.579 0.0; 0.7
+	sec 12 0.0 0.0 22.376 0.0; 0.8
+	sec 13 0.0 0.0 25.173 0.0; 0.9
+	sec 14 0.0 0.0 25.87225 0.0; 0.925
+	sec 15 0.0 0.0 26.5715 0.0; 0.95
+	sec 16 0.0 0.0 27.27075 0.0; 0.975
+	sec 17 0.0 0.0 27.97 0.0;
+	end c2_def ;
+	end main_body;
+;
+  begin main_body;
+    name        towertop_left ;              
+    type        timoschenko ;
+    nbodies     1 ;
+    node_distribution     c2_def ;
+;    damping_posdef   9.025E-06 9.025E-06 8.0E-05 8.3E-06 8.3E-06 8.5E-05 ;
+    damping_posdef  0.0  0.0  0.0  3.00E-05  1.50E-5  2.00E-04  ;	     	
+    concentrated_mass 2	0	0.40163	0.04493	2.27E+03	3.48E+03	3.39E+02	3.48E+03 ;  Nacelle mass and inertia    	
+	begin timoschenko_input;
+      filename ./data/NREL_5MW_st.txt ;
+      set 2 2 ;                
+    end timoschenko_input;
+    begin c2_def;              Definition of centerline (main_body coordinates)
+      nsec 2;
+	sec 1		0.0000		0.0000		0.00		0.0000		;	x.y.z. twist
+	sec 2		0.0000		0.0000		-0.41485		0.0000		;	
+    end c2_def ;
+  end main_body;
+;
+begin main_body; towertop right
+	name	towertop_right;
+	copy_main_body towertop_left;
+	end main_body;
+;
+  begin main_body;
+    name        shaft_left ;              
+    type        timoschenko ;
+    nbodies     1 ;
+    node_distribution     c2_def ;
+;   damping_posdef  7.00E-3  7.00E-03  7.00E-02  3.48E-04  3.48E-04  1.156E-03 ;
+	damping_posdef  0.0 0.0 0.0 5.00E-05  4.65E-05  7.0725E-04 ; "tuned by Anyd 23/5/13 to 31.45 log decr. damping for free free with stiff rotor and tower"
+   	concentrated_mass 1	0	0.0 	0.0 	0.00	0.00	0.00E+00	10033.490 ;generator equivalent slow shaft
+    concentrated_mass 5 0.0 0.0 0.0 536.29049 0.0 0.0 231 ; hub mass and inertia;    	
+	begin timoschenko_input;
+      filename ./data/NREL_5MW_st.txt ;
+      set 3 2 ;                
+    end timoschenko_input;
+    begin c2_def;              Definition of centerline (main_body coordinates)
+      nsec 5;
+sec 1		0.00000		0.00000		0.00000		0.0000		;	Tower top x,y,z,twist
+sec 2		0.00000		0.00000		0.21138		0.0000		;	
+sec 3		0.00000		0.00000		0.42276		0.0000		;	
+sec 4		0.00000		0.00000		0.65679		0.0000		;	Main bearing
+sec 5		0.00000		0.00000		1.06095		0.0000		;	Rotor centre
+    end c2_def ;
+  end main_body;	
+;
+begin main_body; shaft right
+	name	shaft_right;
+	copy_main_body shaft_left;
+	end main_body;
+;
+  begin main_body;
+    name        hub1_left ;              
+    type        timoschenko ;
+    nbodies     1 ;
+    node_distribution     c2_def ;
+    damping_posdef  0.0  0.0  0.0  3.00E-08  3.00E-08  2.00E-07;        	
+	begin timoschenko_input;
+      filename ./data/NREL_5MW_st.txt ;
+      set 4 2 ;                
+    end timoschenko_input;
+    begin c2_def;              Definition of centerline (main_body coordinates)
+      nsec 2;
+	sec 1		0.0000		0.0000		0.00		0.0000		;	x.y.z. twist
+	sec 2		0.0000		0.0000		0.32		0.0000		;	
+    end c2_def ;
+  end main_body;
+;
+  begin main_body;
+    name           hub2_left ;
+    copy_main_body hub1_left;
+  end main_body;
+;
+  begin main_body;
+    name           hub3_left ;
+    copy_main_body hub1_left ;
+  end main_body;
+;
+begin main_body;
+    name           hub1_right ;
+    copy_main_body hub1_left;
+  end main_body;
+;
+begin main_body;
+    name           hub2_right ;
+    copy_main_body hub1_left;
+  end main_body;
+;
+begin main_body;
+    name           hub3_right ;
+    copy_main_body hub1_left;
+  end main_body;
+;
+  begin main_body; CCW config
+    name        blade1_right ;        
+    type        timoschenko ;
+    nbodies     9 ;
+    node_distribution    c2_def;
+;   damping   3.5e-2 5.5e-4 5.0e-4 3.0e-4 0.5e-3 5.5e-3  ;
+    damping_posdef   0.0 0.0 0.0 1.41E-05 2.39E-05 4.5E-07 ;  Mx My Mz Kx Ky Kz , M´s raises overall level, K´s raises high freguency level	(3% log.decr with 9 bodies 
+   begin timoschenko_input ;
+      filename ./data/NREL_5MW_st.txt ;
+      set 7 2 ;                set subset
+    end timoschenko_input;
+    begin c2_def;              Definition of centerline (main_body coordinates)
+      nsec 19 ;
+sec 1		0.0000			0.0000		0.0000		0.0000		;	x.y.z. twist
+sec 2		-0.0004		0.0001		-0.2890	13.3080		;	
+sec 3		-0.0137		0.0033		-0.8667	13.3080		;	
+sec 4		-0.0325		0.0077		-1.4444	13.3080		;	
+sec 5		-0.0597		0.0141		-2.1667	13.3080		;	
+sec 6		-0.0741		0.0150		-3.0333	11.4800		;	
+sec 7		-0.0713		0.0128		-3.9000	10.1620		;	
+sec 8		-0.0682		0.0108		-4.7667	9.0110		;	
+sec 9		-0.0645		0.0088		-5.6333	7.7950		;	
+sec 10		-0.0605		0.0069		-6.5000	6.5440		;	50% blade radius
+sec 11		-0.0567		0.0053		-7.3667	5.3610		;	
+sec 12		-0.0528		0.0039		-8.2333	4.1880		;	
+sec 13		-0.0488		0.0027		-9.1000	3.1250		;	
+sec 14		-0.0449		0.0018		-9.9667	2.3190		;	
+sec 15		-0.0409		0.0011		-10.8333	1.5260		;	
+sec 16		-0.0376		0.0006		-11.5556	0.8630		;	
+sec 17		-0.0339		0.0002		-12.1333	0.3700		;	
+sec 18		-0.0231		0.0000		-12.7110	0.1060		;	
+sec 19		-0.0156		0.0000		-13.0000	0.0000		;		
+   end c2_def ;
+  end main_body;
+;
+      begin main_body;
+    name           blade2_right ;
+    copy_main_body blade1_right;
+  end main_body;
+  ;
+      begin main_body;
+    name           blade3_right ;
+    copy_main_body blade1_right;
+  end main_body;
+;
+  begin main_body;
+    name        blade1_left ;        
+    type        timoschenko ;
+    nbodies     9 ;
+    node_distribution    c2_def;
+;   damping   3.5e-2 5.5e-4 5.0e-4 3.0e-4 0.5e-3 5.5e-3  ;
+    damping_posdef   0.0 0.0 0.0 1.41E-05 2.39E-05 4.5E-07 ;  Mx My Mz Kx Ky Kz , M´s raises overall level, K´s raises high freguency level	(3% log.decr with 9 bodies 
+   begin timoschenko_input ;
+      filename ./data/NREL_5MW_st.txt ;
+      set 5 2 ;                set subset
+    end timoschenko_input;
+    begin c2_def;              Definition of centerline (main_body coordinates)
+      nsec 19 ;
+sec 1		0.0000		0.0000		0.0000		0.0000		;	x.y.z. twist
+sec 2		-0.0004		0.0001		0.2890		-13.3080		;	
+sec 3		-0.0137		0.0033		0.8667		-13.3080		;	
+sec 4		-0.0325		0.0077		1.4444		-13.3080		;	
+sec 5		-0.0597		0.0141		2.1667		-13.3080		;	
+sec 6		-0.0741		0.0150		3.0333		-11.4800		;	
+sec 7		-0.0713		0.0128		3.9000		-10.1620		;	
+sec 8		-0.0682		0.0108		4.7667		-9.0110		;	
+sec 9		-0.0645		0.0088		5.6333		-7.7950		;	
+sec 10		-0.0605		0.0069		6.5000		-6.5440		;	50% blade radius
+sec 11		-0.0567		0.0053		7.3667		-5.3610		;	
+sec 12		-0.0528		0.0039		8.2333		-4.1880		;	
+sec 13		-0.0488		0.0027		9.1000		-3.1250		;	
+sec 14		-0.0449		0.0018		9.9667		-2.3190		;	
+sec 15		-0.0409		0.0011		10.8333		-1.5260		;	
+sec 16		-0.0376		0.0006		11.5556		-0.8630		;	
+sec 17		-0.0339		0.0002		12.1333		-0.3700		;	
+sec 18		-0.0231		0.0000		12.7110		-0.1060		;	
+sec 19		-0.0156		0.0000		13.0000		0.0000		;		
+   end c2_def ;
+  end main_body;
+;
+  begin main_body;
+    name           blade2_left ;
+    copy_main_body blade1_left;
+  end main_body;
+;
+  begin main_body;
+    name           blade3_left ;
+    copy_main_body blade1_left ;
+  end main_body;
+;
+;----------------------------------------------------------------------------------------------------------------------------------------------------------------                   
+  begin orientation; 
+;	  
+    begin base;
+      body   tower;
+      inipos        0.0 0.0 0.0 ;         initial position of node 1
+      body_eulerang 0.0 0.0 0.0;
+    end base;
+;
+    ;begin relative; dummy connect
+      ;body1  tower last;
+      ;body2  dummy_connect 1;
+      ;body2_eulerang 0.0 0.0 0.0; 
+    ;end relative;
+;
+	begin relative; arm
+	body1	tower last;
+	body2	arm 9;
+	body2_eulerang 0.0 -90.0 0.0;
+	body2_eulerang 0.0 0.0 0.0;
+	end relative;
+;
+	begin relative; towertop left
+	body1	arm last;
+	body2	towertop_left 1;
+	body2_eulerang 0.0 90.0 0.0;
+	end relative;
+	;
+	begin relative; towertop right
+	body1	arm 1;
+	body2	towertop_right 1;
+	body2_eulerang 0.0 90.0 0.0;
+	end relative;
+	;
+    begin relative;
+      body1  towertop_left last;
+      body2  shaft_left 1;
+      body2_eulerang 90.0 0.0 0.0; 
+      body2_eulerang 5.0 0.0 0.0;    5 deg tilt angle
+;     mbdy2_ini_rotvec_d1 0.0 0.0 -1.0 0.5 ; works ok for cutin
+ 		  mbdy2_ini_rotvec_d1 0.0 0.0 -1.0 0.7; 
+    end relative;
+;
+   begin relative;
+      body1  towertop_right last;
+      body2  shaft_right 1;
+      body2_eulerang 90.0 0.0 0.0; 
+      body2_eulerang 5.0 0.0 0.0;    5 deg tilt angle
+;     mbdy2_ini_rotvec_d1 0.0 0.0 -1.0 0.5 ; works ok for cutin
+ 		  mbdy2_ini_rotvec_d1 0.0 0.0 1.0 0.7; 
+    end relative;
+;
+    begin relative;
+      body1  shaft_left last;         
+      body2  hub1_left 1;
+      body2_eulerang -90.0 0.0 0.0;    
+      body2_eulerang 0.0 180.0 0.0;    
+      body2_eulerang 2.5 0.0 0.0;      2.5deg cone angle
+    end relative;
+;
+    begin relative;
+      body1  shaft_left last;         
+      body2  hub2_left 1;
+      body2_eulerang -90.0 0.0 0.0;    
+      body2_eulerang 0.0 60.0 0.0;   
+      body2_eulerang 2.5 0.0 0.0;      2.5deg cone angle
+    end relative;
+;
+    begin relative;
+      body1  shaft_left last;         
+      body2  hub3_left 1;
+      body2_eulerang -90.0 0.0 0.0;    
+      body2_eulerang 0.0 -60.0 0.0;    
+      body2_eulerang 2.5 0.0 0.0;      2.5deg cone angle
+    end relative;
+;
+   begin relative;
+      body1  shaft_right last;         
+      body2  hub1_right 1;
+      body2_eulerang -90.0 0.0 0.0;    
+      body2_eulerang 0.0 180.0 0.0;    
+      body2_eulerang 2.5 0.0 0.0;      2.5deg cone angle
+    end relative;
+;
+    begin relative;
+      body1  shaft_right last;         
+      body2  hub2_right 1;
+      body2_eulerang -90.0 0.0 0.0;    
+      body2_eulerang 0.0 60.0 0.0;   
+      body2_eulerang 2.5 0.0 0.0;      2.5deg cone angle
+    end relative;
+;
+    begin relative;
+      body1  shaft_right last;         
+      body2  hub3_right 1;
+      body2_eulerang -90.0 0.0 0.0;    
+      body2_eulerang 0.0 -60.0 0.0;    
+      body2_eulerang 2.5 0.0 0.0;      2.5deg cone angle
+    end relative;
+;
+    begin relative;
+      body1  hub1_left last;         
+      body2  blade1_left 1;
+      body2_eulerang 0.0 0.0 0;    
+    end relative;
+;
+    begin relative;
+      body1  hub2_left last;         
+      body2  blade2_left 1;
+      body2_eulerang 0.0 0.0 0.0;    
+    end relative;
+;
+    begin relative;
+      body1  hub3_left last;         
+      body2  blade3_left 1;
+      body2_eulerang 0.0 0.0 0.0;    
+    end relative;
+;
+    begin relative;
+      body1  hub1_right last;         
+      body2  blade1_right 1;
+      body2_eulerang 0.0 180.0 0;    
+    end relative;
+;
+    begin relative;
+      body1  hub2_right last;         
+      body2  blade2_right 1;
+      body2_eulerang 0.0 180.0 0.0;    
+    end relative;
+;
+    begin relative;
+      body1  hub3_right last;         
+      body2  blade3_right 1;
+      body2_eulerang 0.0 180.0 0.0;    
+    end relative;
+;
+ 	end orientation;
+;----------------------------------------------------------------------------------------------------------------------------------------------------------------
+begin constraint;   
+;
+    begin fix0;  fixed to ground in translation and rotation of node 1
+      body tower;
+    end fix0; 
+;
+	begin fix1;
+		body1 tower last ;
+		body2 arm 9 ;
+	end fix1;
+;
+     begin fix1;
+		   body1 arm last ;
+		   body2 towertop_left 1;
+	 end fix1;
+;
+	begin fix1;
+		   body1 arm 1 ;
+		   body2 towertop_right 1;
+		 end fix1;
+;
+    begin bearing1;                       free bearing
+     name  shaft_rot_left;
+      body1 towertop_left last;
+      body2 shaft_left 1;
+      bearing_vector 2 0.0 0.0 -1.0;        x=coo (0=global.1=body1.2=body2) vector in body2 coordinates where the free rotation is present
+   end bearing1; 
+;
+ begin bearing1;                       free bearing
+     name  shaft_rot_right;
+      body1 towertop_right last;
+      body2 shaft_right 1;
+      bearing_vector 2 0.0 0.0 1.0;        x=coo (0=global.1=body1.2=body2) vector in body2 coordinates where the free rotation is present
+   end bearing1; 
+;
+;    begin bearing3;                      fixed speed bearing
+;      name  shaft_rot ;
+;      body1 towertop last;
+;      body2 shaft 1;
+;      bearing_vector 2 0.0 0.0 -1.0;        x=coo (0=global,1=body1,2=body2) vector in body2 coordinates where the free rotation is present
+;      omegas 0.93245 ;
+;    end bearing3;  
+;
+     begin fix1;
+		   body1 shaft_left last ;
+		   body2 hub1_left 1;
+		 end fix1;
+;
+     begin fix1;
+		   body1 shaft_left last ;
+		   body2 hub2_left 1;
+		 end fix1;
+;
+     begin fix1;
+		   body1 shaft_left last ;
+		   body2 hub3_left 1;
+		 end fix1; 
+;	
+     begin fix1;
+		   body1 shaft_right last ;
+		   body2 hub1_right 1;
+		 end fix1;
+;
+     begin fix1;
+		   body1 shaft_right last ;
+		   body2 hub2_right 1;
+		 end fix1;
+;
+     begin fix1;
+		   body1 shaft_right last ;
+		   body2 hub3_right 1;
+		 end fix1; 
+;
+    begin bearing2;
+      name pitch1_left;		
+      body1 hub1_left last;
+     body2 blade1_left 1;
+			bearing_vector 2 0.0 0.0 -1.0;
+   end bearing2;
+;
+    begin bearing2;
+      name pitch2_left;		
+      body1 hub2_left last;
+      body2 blade2_left 1;
+			bearing_vector 2 0.0 0.0 -1.0;
+    end bearing2;
+;
+    begin bearing2;
+      name pitch3_left;		
+      body1 hub3_left last;
+      body2 blade3_left 1;
+			bearing_vector 2 0.0 0.0 -1.0;
+    end bearing2;
+;
+    begin bearing2;
+      name pitch1_right;		
+      body1 hub1_right last;
+     body2 blade1_right 1;
+			bearing_vector 2 0.0 0.0 -1.0;
+   end bearing2;
+;
+    begin bearing2;
+      name pitch2_right;		
+      body1 hub2_right last;
+      body2 blade2_right 1;
+			bearing_vector 2 0.0 0.0 -1.0;
+    end bearing2;
+;
+    begin bearing2;
+      name pitch3_right;		
+      body1 hub3_right last;
+      body2 blade3_right 1;
+			bearing_vector 2 0.0 0.0 -1.0;
+    end bearing2;
+end constraint;
+;
+end new_htc_structure;
+;---------------------------------------------------------------------------------------------------------------------------------------------------------------- 
+begin wind ;
+  density                 1.225 ;
+  wsp                     25.0   ;
+  tint                    0.0		;0.344   ;
+  horizontal_input        1     ;            0=false, 1=true
+  windfield_rotations     0 0.0 0.0 ;    yaw, tilt, rotation
+  center_pos0             0.0 0.0 -20 ; hub heigth
+  shear_format            3 0.2 ; 
+  turb_format             0     ;  0=none, 1=mann,2=flex
+  tower_shadow_method     0     ;  0=none, 1=potential flow, 2=jet
+  ;scale_time_start       100 ; 
+  ;wind_ramp_factor   0.0 100 0.5 1.0 ;
+  ; iec_gust [gust_type] [G_A] [G_phi0] [G_t0] [G_T] ;
+;
+  ;begin mann ;
+    ;create_turb_parameters 29.4 1.0 3.9 1005 1.0 ;      L, alfaeps, gamma, seed, highfrq compensation
+    ;filename_u    ./turb/turb1005u.bin ; 
+    ;filename_v    ./turb/turb1005v.bin ; 
+    ;filename_w    ./turb/turb1005w.bin ; 
+    ;box_dim_u    8192 0.8789 ; 
+    ;box_dim_v    32 4.679999948E+00; 
+    ;box_dim_w    32 4.679999948E+00; 
+    ;std_scaling   1.0 0.8 0.5 ; 
+  ;end mann ; 
+;
+  ;begin tower_shadow_potential_2;
+    ;tower_mbdy_link tower;
+    ;nsec  2;
+    ;radius      0.0   1.707 ;
+    ;radius      49.85  1.101 ;
+  ;end tower_shadow_potential_2;
+end wind;
+;
+;---------------------------------------------------------------------------------------------------------------------------------------------------------------- 
+;
+begin aero ;
+  name	left_rotor;
+  nblades  3;
+  hub_vec shaft_left -3 ;         rotor rotation vector (normally shaft composant directed from pressure to sustion side)
+  link 1 mbdy_c2_def blade1_left;
+  link 2 mbdy_c2_def blade2_left;
+  link 3 mbdy_c2_def blade3_left;
+  ae_filename        ./data/NREL_5MW_ae.txt;
+  pc_filename        ./data/NREL_5MW_pc.txt;
+  induction_method   1 ;     0=none, 1=normal
+  aerocalc_method    1 ;     0=ingen aerodynamic, 1=med aerodynamic
+  aerosections       30 ;
+  ae_sets            1 1 1;
+  tiploss_method     1 ;     0=none, 1=prandtl
+  dynstall_method    2 ;     0=none, 1=stig øye method,2=mhh method
+end aero ;
+;
+begin aero ;
+  name	right_rotor;
+  nblades  3;
+  hub_vec shaft_right -3 ;         rotor rotation vector (normally shaft composant directed from pressure to sustion side)
+  link 1 mbdy_c2_def blade1_right;
+  link 2 mbdy_c2_def blade2_right;
+  link 3 mbdy_c2_def blade3_right;
+  ae_filename        ./data/NREL_5MW_ae.txt;
+  pc_filename        ./data/NREL_5MW_pc.txt;
+  induction_method   1 ;     0=none, 1=normal
+  aerocalc_method    1 ;     0=ingen aerodynamic, 1=med aerodynamic
+  aerosections       30 ;
+  ae_sets            1 1 1;
+  tiploss_method     1 ;     0=none, 1=prandtl
+  dynstall_method    2 ;     0=none, 1=stig øye method,2=mhh method
+  rotate_sec 0.0 180.0 0.0 ;  Rotation of aero sections relative to default orientation
+end aero ;
+;
+begin aerodrag ;
+  begin aerodrag_element ;        Nacelle drag side
+    mbdy_name shaft_right;
+    aerodrag_sections uniform 2 ;
+    nsec 2 ;
+    sec 0.0   0.8 2.11382 ;  
+    sec 1.06095  0.8 2.11382 ;  
+  end aerodrag_element;
+;  
+  begin aerodrag_element ;
+    mbdy_name tower;
+    aerodrag_sections uniform 10 ;
+    nsec 2 ;
+    sec 0.0 0.6 1.301 ;  tower bottom
+    sec 19.0 0.6 0.835 ;  tower top
+  end aerodrag_element;
+;
+  begin aerodrag_element ;        Nacelle drag side
+    mbdy_name shaft_left;
+    aerodrag_sections uniform 2 ;
+    nsec 2 ;
+    sec 0.0   0.8 2.11382 ;  
+    sec 1.06095  0.8 2.11382 ;  
+  end aerodrag_element;
+   ;
+;  begin aerodrag_element;
+;  mbdy_name arm;
+;  aerodrag_sections uniform 2;
+;  nsec 2;
+; sec 0.0 0.6 0.835; centre of arm
+;  sec 27.970 0.6 0.835; 
+;  end aerodrag_element;
+  ;
+end aerodrag;
+;----------------------- --------------------------------------------------------------------------
+; Defining Controller for left rotor
+;-------------------------------------------------------------------------------------------------  
+   begin dll;	
+   ;---------------------------------------------------------------------
+     begin type2_dll;
+       name dtu_we_controller_left;
+       filename  ./control/dtu_we_controller_left_64.dll ;
+       dll_subroutine_init	init_regulation;
+       dll_subroutine_update	update_regulation;
+       arraysizes_init	 100 1;
+       arraysizes_update 100  100;
+       begin init;
+   ; Overall parameters--------------------------------------------------------
+       constant   1 250; [kW] Rated el. power. 
+       constant   2 4.594  ; [rad/s] Minimum rotor speed. 
+       constant   3 8.048  ; [rad/s]  Rated rotor speed.
+       constant   4 3.3235e4; [Nm] Maximum allowable generator torque.														changed from 21789
+       constant   5 0.00 ; [deg] Minimum pitch angle, theta_min,
+                          ; if |theta_min|>90, then a table of <wsp,theta_min> is read ;
+                          ; from a file named 'wptable.n', where n=int(theta_min) (e.g. wpdata.100)
+       constant   6   90.0; [deg] Maximum pitch angle 																	changed from 82
+       constant   7   5.0; [deg/s] Maximum pitch velocity operation  													changed from 10
+      constant   8   0.5;  [Hz] Frequency of generator speed filter     
+       constant   9  0.7;  [-] Damping ratio of speed filter 
+       constant  10 0.0 ;  [Hz] Frequency of free-free DT torsion mode, if zero no notch filter used					changed from 1.8
+; Partial load control parameters--------------------------------------------------------
+       constant  11 0.477593E+03;	K [Nm/(rad/s)^2] ; Optimal Cp tracking K factor .
+                                  ; Qg=K*Omega^2, K=eta*0.5*rho*A*Cp_opt*R^3/lambda_opt^3
+      constant  12 0.723710E+04 ;	Kp [Nm/(rad/s)] Proportional gain of torque controller. 
+      constant  13 0.162400E+04;	 Ki [Nm/rad] Integral gain of torque controller. 
+      constant  14 0.0;			  Kd [Nm/(rad/s^2)] Differential gain of torque controller 
+   ;   Full load control parameters--------------------------------------------------------
+      constant  15 1;	[-] Generator control switch [1=constant power, 0=constant torque, or interpolation between the two]
+      constant  16 0.703145E-01;	Kp [rad/(rad/s)] Proportional gain of pitch controller. 
+      constant  17 0.248562E-01;	Ki [rad/rad] Integral gain of pitch controller. 
+       constant  18 0.0;			Kd [rad/(rad/s^2)] Differential gain of pitch controller 
+      constant  19 1e-08;			[rad/W] Proportional power error gain. 												changed from e-07
+      constant  20 1e-07;			[rad/(Ws)] Integral power error gain. 												changed from e-07
+      constant  21 13.59157;	K1,KK1 [deg] Coefficient of linear term in aerodynamic gain scheduling .
+      constant  22 2303.07409;	K2,KK2 [deg^2] Coefficient of quadratic term in aerodynamic gain scheduling 
+                                 ; (if zero, KK1 = pitch angle at double gain).
+       constant  23 1.3;			[-] Relative speed for double nonlinear gain (Normalized speed where the pitch controller gains are doubled )
+   ;   Cut-in simulation parameters--------------------------------------------------------
+      constant  24 -1.0;			[s]	Cut-in time, no cut-in is simulated if zero or negative								changed from -1
+       constant  25  4.0;		[1/1P] Time delay for soft start of torque 												changed from 1.0
+   ;   Cut-out simulation parameters--------------------------------------------------------
+      constant  26 -1;			[s]	Cut-out time, no shut-down is simulated if zero or negative
+       constant  27 5.0;			[s] Time of linear torque cut-out during a generator assisted stop 
+      constant  28 1;				[-] Stop type [1=normal, 2=emergency]
+       constant  29 1.0;			[s]	Time delay for pitch stop after shut-down signal 		
+       constant  30  3 ;            [deg/s]	Maximum pitch velocity during initial period of stop 
+       constant  31 3.0;			[s]	Time period of initial pitch stop phase  		
+       constant  32  4  ;[deg/s]	Maximum pitch velocity during final phase of stop 
+   ;  Expert parameters (keep default values unless otherwise given)--------------------------------------------------------
+       constant  33 0.5;		[deg] Lower angle above lowest minimum pitch angle for switch 									changed from 2.0
+       constant  34 0.5;		[deg] Upper angle above lowest minimum pitch angle for switch to full load, if equal then hard switch	changed from 2.0
+                                ; i.e. Angle above lowest minimum pitch angle for switch to full load
+       constant  35 95.0;		[%] Ratio in percentage between filtered speed and reference speed for fully open torque limits 
+       constant  36 5.0;		[1/1P] Time constant of 1st order filter on wind speed used for minimum pitch 					changed from 2.0			8 makes pitching work
+       constant  37 5.0;		[1/1P] Time constant of 1st order filter on pitch angle used for gain scheduling 				changed from 1.0			8 makes pitching work
+   ;   Drivetrain damper--------------------------------------------------------
+      constant  38 0.0;		[Nm/(rad/s)] Proportional gain of active DT damper, requires frequency in input 10 (constant  10)
+   ;	Over speed--------------------------------------------------------
+      constant  39 150.0;		Overspeed percentage before initiating turbine controller alarm (shut-down) [%]					changed from 150.0
+   ;   Additional non-linear pitch control term (not used when all zero)
+       constant  40 0.0;		Err0 [rad/s]  Rotor speed error scaling factor
+       constant  41 0.0;		ErrDot0 [rad/s^2] Rotor acceleration error scaling factor
+       constant  42 0.0;		PitNonLin1  [rad/s] Pitch rate gain 
+   ;   Storm control command
+       constant  43 25.0;		[m/s] Wind speed 'Vstorm' above which derating of rotor speed is used 
+       constant  44 25.0;		[m/s] Cut-out wind speed (only used for derating of rotor speed in storm) 
+   ;   Safety system parameters--------------------------------------------------------
+       constant  45 300.0;		[%] 30.0	Overspeed percentage before initiating safety system alarm (shut-down) 
+       constant  46  3.5;		[m/s^2] 1.5	Max low-pass filtered tower top acceleration level before initiating turbine controller alarm (shut-down)
+   ;   Turbine parameter--------------------------------------------------------
+       constant  47 26.64;		[m]	Nominal rotor diameter 			changed to suit rotor
+   ;   Parameters for rotor inertia reduction in variable speed region--------------------------------------------------------
+       constant  48 0.0;		[Nm/(rad/s^2)] Proportional gain on rotor acceleration in variable speed region  (not used when zero)
+   ;   Parameters for alternative partial load controller with PI regulated TSR tracking
+       constant  49 8.30;		[-]	Optimal tip speed ratio  (only used when K=constant 11 = 0 otherwise  Qg=K*Omega^2 is used)
+                                ; (only used when K=constant 11 = 0 otherwise  Qg=K*Omega^2 is used)
+   ;   Parameters for adding aerodynamic drivetrain damping on gain scheduling--------------------------------------------------------
+       constant  50 0.0;		[Nm/(rad/s)] Proportional gain of aerodynamic DT damping at the operational point of zero pitch angle  (not used when zero)
+       constant  51 0.0;		KK1 [deg] Coefficient of linear term in aerodynamic DT damping scheduling 
+       constant  52 0.0;		KK2 [deg^2]	Coefficient of quadratic term in aerodynamic DT damping scheduling 
+       ;
+   	end init;
+   ;
+      begin output; 
+        general time; [s]
+        constraint bearing1	shaft_rot_left 1 only 2;	       [rad/s] Drivetrain speed 
+        constraint bearing2	pitch1_left 1 only 1;	       [rad]
+        constraint bearing2	pitch2_left 1 only 1;	       [rad]
+        constraint bearing2	pitch3_left 1 only 1;	       [rad]
+        wind free_wind	1 13.985 0 -20; [m] Global coordinates at hub height
+        dll type2_dll generator_servo_left inpvec 2 ;       Elec. power from generator servo .dll
+        dll type2_dll generator_servo_left inpvec 8 ;       Grid state flag from generator servo .dll
+        mbdy state	acc tower 7 1.0 global only 1;     [m/s^2] Tower top x-acceleration 
+        mbdy state	acc tower 7 1.0 global only 2;     [m/s^2] Tower top y-acceleration 
+      end output;
+       end type2_dll;	
+   ;;----------------------------------------------------------------------------------
+       begin type2_dll;
+         name generator_servo_left;
+         filename  ./control/generator_servo_left_64.dll ;
+         dll_subroutine_init	init_generator_servo;
+         dll_subroutine_update	update_generator_servo;
+         arraysizes_init    100   1 ;    	7 1;
+         arraysizes_update  100 100 ;    	4 8;
+         begin init; 
+           constant	1 20.0;			[Hz] Frequency of 2nd order servo model of generator-converter system 
+           constant	2 0.9;			[-] Damping ratio 2nd order servo model of generator-converter system 
+           constant	3 3.3235e4;	    [Nm] Maximum allowable LSS torque (pull-out torque)     		3.13e4 works				changed
+           constant	4 0.915;			[-] Generator efficiency 			
+           constant   5 15.272;          [-] Gearratio DTU 10MW htc file     changed to NREL 5MW gear ratio
+           constant	6 0.0;			[s] Time for half value in softstart of torque 
+           constant	7 1000;		
+         end init;	
+   ;
+         begin output;
+           general time;							 [s] Time 
+            dll type2_dll dtu_we_controller_left inpvec 1 ; Electrical torque reference [Nm]        
+           constraint bearing1	shaft_rot_left 1 only 2;	 [rad/s] Generator LSS speed 
+           mbdy momentvec	shaft_left 1 1 shaft_left only 3;  [kNm] Shaft moment  (Qshaft)
+         end output;	
+   ;
+         begin actions; 
+           mbdy	moment_int shaft_left 1 -3 shaft_left towertop_left 2;	 [Nm] Generator LSS torque 
+         end actions;
+         ;
+       end type2_dll;	
+   ;;----------------------------------------------------------------------------------
+       begin type2_dll;
+         name mech_brake_left;
+         filename  ./control/mech_brake_left_64.dll ;
+         dll_subroutine_init	init_mech_brake;
+         dll_subroutine_update	update_mech_brake;
+         arraysizes_init    100   1 ;   	7 1;
+         arraysizes_update  100 100 ;   	4 6;
+         begin init;
+           constant	1 1.0e04;	[Nm] Fully deployed maximum brake torque 				2.0e4 worked					changed 
+           constant	2  100.0;	Parameter alpha used in Q = tanh(omega*alpha), typically 1e2/Omega_nom		changed from 100
+           constant	3    0.25;	[s]	Delay time for before brake starts to deploy- from 5MW*1P_5/1P_10    changed from 0.5 to 0.025 for 0.25MW
+           constant	4    0.6;	[s]	Time for brake to become fully deployed 
+         end init;	
+   ;
+         begin output; 
+           general time;	                            [s] Time 
+           constraint bearing1	shaft_rot_left 1 only 2;	    [rad/s] Generator LSS speed 
+           dll type2_dll dtu_we_controller_left inpvec 25 ; [0,1] Command to deploy mechanical disc brake 
+         end output;	
+   ;
+         begin actions; 
+           mbdy	moment_int shaft_left 1 -3 shaft_left towertop_left 2;	[Nm] Brake LSS torque 
+         end actions;
+         ;
+       end type2_dll;	
+   ;;----------------------------------------------------------------------------------
+       begin type2_dll;
+         name servo_with_limits_left;
+         filename  ./control/servo_with_limits_left_64.dll ;
+         dll_subroutine_init	init_servo_with_limits;
+         dll_subroutine_update	update_servo_with_limits;
+         arraysizes_init    100   1 ;  	10 1;
+         arraysizes_update  100 100 ;  	5 9;
+         begin init; 
+           constant	1    3;			[-] Number of blades 
+           constant	2    1.0;		[Hz] Frequency of 2nd order servo model of pitch system 			changed from 1.0
+           constant	3    0.7;		[-] Damping ratio 2nd order servo model of pitch system 
+           constant	4    5.0;		[deg/s] 10.0 Max. pitch speed 		changed from 5.0
+           constant	5    15.0;		[deg/s^2] 15.0 Max. pitch acceleration 
+           constant	6    0;		[deg] Min. pitch angle 					changed from -5
+           constant	7    90;		[deg] Max. pitch angle 				changed from 90
+          constant	8    10000.0;	[s] Time for pitch runaway   
+          constant	9   -1.0;		[s] Time for stuck blade 1 	
+          constant	10  0.0;		[deg] Angle of stuck blade 1  (if > 90 deg then blade is stuck at instantaneous angle)	
+         end init;
+         ;
+         begin output; 
+           general time;		    [s] Time                         
+           dll type2_dll dtu_we_controller_left inpvec 2  ; [rad] Pitch1 demand angle   
+           dll type2_dll dtu_we_controller_left inpvec 3  ; [rad] Pitch2 demand angle 
+           dll type2_dll dtu_we_controller_left inpvec 4  ; [rad] Pitch3 demand angle 
+           dll type2_dll dtu_we_controller_left inpvec 26 ; [0=off/1=on] Flag for emergency pitch stop
+         end output;	
+   ;
+         begin actions; 
+           constraint	bearing2 angle pitch1_left;	[rad] Angle pitch1 bearing    
+           constraint	bearing2 angle pitch2_left;	[rad] Angle pitch2 bearing   
+           constraint	bearing2 angle pitch3_left;	[rad] Angle pitch3 bearing   
+         end actions;
+         ;
+       end type2_dll;	
+   ;----------------------------------------------------------------------------------
+   ;----------------------------------------------------------------------------------
+     end dll;	
+;-------------------------------------------------------------------------------------------------
+; Defining Controller for right rotor
+;-------------------------------------------------------------------------------------------------  
+   begin dll;	
+   ;---------------------------------------------------------------------
+     begin type2_dll;
+       name dtu_we_controller_right;
+       filename  ./control/dtu_we_controller_right_64.dll ;
+       dll_subroutine_init	init_regulation;
+       dll_subroutine_update	update_regulation;
+       arraysizes_init	 100 1;
+       arraysizes_update 100  100;
+       begin init;	
+   ; Overall parameters--------------------------------------------------------
+       constant   1 250; [kW] Rated el. power. 
+       constant   2 4.594  ; [rad/s] Minimum rotor speed. 
+       constant   3 8.048  ; [rad/s]  Rated rotor speed.
+       constant   4 3.3235e4; [Nm] Maximum allowable generator torque.														changed from 21789
+       constant   5 0.00 ; [deg] Minimum pitch angle, theta_min,
+                          ; if |theta_min|>90, then a table of <wsp,theta_min> is read ;
+                          ; from a file named 'wptable.n', where n=int(theta_min) (e.g. wpdata.100)
+       constant   6   90.0; [deg] Maximum pitch angle 																	changed from 82
+       constant   7   5.0; [deg/s] Maximum pitch velocity operation  													changed from 10
+      constant   8   0.5;  [Hz] Frequency of generator speed filter     
+       constant   9  0.7;  [-] Damping ratio of speed filter 
+       constant  10 0.0 ;  [Hz] Frequency of free-free DT torsion mode, if zero no notch filter used					changed from 1.8
+; Partial load control parameters--------------------------------------------------------
+       constant  11 0.477593E+03;	K [Nm/(rad/s)^2] ; Optimal Cp tracking K factor .
+                                  ; Qg=K*Omega^2, K=eta*0.5*rho*A*Cp_opt*R^3/lambda_opt^3
+      constant  12 0.723710E+04 ;	Kp [Nm/(rad/s)] Proportional gain of torque controller. 
+      constant  13 0.162400E+04;	 Ki [Nm/rad] Integral gain of torque controller. 
+      constant  14 0.0;			  Kd [Nm/(rad/s^2)] Differential gain of torque controller 
+   ;   Full load control parameters--------------------------------------------------------
+      constant  15 1;	[-] Generator control switch [1=constant power, 0=constant torque, or interpolation between the two]
+      constant  16 0.703145E-01;	Kp [rad/(rad/s)] Proportional gain of pitch controller. 
+      constant  17 0.248562E-01;	Ki [rad/rad] Integral gain of pitch controller. 
+       constant  18 0.0;			Kd [rad/(rad/s^2)] Differential gain of pitch controller 
+      constant  19 1e-08;			[rad/W] Proportional power error gain. 												changed from e-07
+      constant  20 1e-07;			[rad/(Ws)] Integral power error gain. 												changed from e-07
+      constant  21 13.59157;	K1,KK1 [deg] Coefficient of linear term in aerodynamic gain scheduling .
+      constant  22 2303.07409;	K2,KK2 [deg^2] Coefficient of quadratic term in aerodynamic gain scheduling 
+                                 ; (if zero, KK1 = pitch angle at double gain).
+       constant  23 1.3;			[-] Relative speed for double nonlinear gain (Normalized speed where the pitch controller gains are doubled )
+   ;   Cut-in simulation parameters--------------------------------------------------------
+      constant  24 -1.0;			[s]	Cut-in time, no cut-in is simulated if zero or negative								changed from -1
+       constant  25  4.0;		[1/1P] Time delay for soft start of torque 												changed from 1.0
+   ;   Cut-out simulation parameters--------------------------------------------------------
+      constant  26 -1;			[s]	Cut-out time, no shut-down is simulated if zero or negative
+       constant  27 5.0;			[s] Time of linear torque cut-out during a generator assisted stop 
+      constant  28 1;				[-] Stop type [1=normal, 2=emergency]
+       constant  29 1.0;			[s]	Time delay for pitch stop after shut-down signal 		
+       constant  30  3 ;            [deg/s]	Maximum pitch velocity during initial period of stop 
+       constant  31 3.0;			[s]	Time period of initial pitch stop phase  		
+       constant  32  4  ;[deg/s]	Maximum pitch velocity during final phase of stop 
+   ;  Expert parameters (keep default values unless otherwise given)--------------------------------------------------------
+       constant  33 0.5;		[deg] Lower angle above lowest minimum pitch angle for switch 									changed from 2.0
+       constant  34 0.5;		[deg] Upper angle above lowest minimum pitch angle for switch to full load, if equal then hard switch	changed from 2.0
+                                ; i.e. Angle above lowest minimum pitch angle for switch to full load
+       constant  35 95.0;		[%] Ratio in percentage between filtered speed and reference speed for fully open torque limits 
+       constant  36 5.0;		[1/1P] Time constant of 1st order filter on wind speed used for minimum pitch 					changed from 2.0			8 makes pitching work
+       constant  37 5.0;		[1/1P] Time constant of 1st order filter on pitch angle used for gain scheduling 				changed from 1.0			8 makes pitching work
+   ;   Drivetrain damper--------------------------------------------------------
+      constant  38 0.0;		[Nm/(rad/s)] Proportional gain of active DT damper, requires frequency in input 10 (constant  10)
+   ;	Over speed--------------------------------------------------------
+      constant  39 150.0;		Overspeed percentage before initiating turbine controller alarm (shut-down) [%]					changed from 150.0
+   ;   Additional non-linear pitch control term (not used when all zero)
+       constant  40 0.0;		Err0 [rad/s]  Rotor speed error scaling factor
+       constant  41 0.0;		ErrDot0 [rad/s^2] Rotor acceleration error scaling factor
+       constant  42 0.0;		PitNonLin1  [rad/s] Pitch rate gain 
+   ;   Storm control command
+       constant  43 25.0;		[m/s] Wind speed 'Vstorm' above which derating of rotor speed is used 
+       constant  44 25.0;		[m/s] Cut-out wind speed (only used for derating of rotor speed in storm) 
+   ;   Safety system parameters--------------------------------------------------------
+       constant  45 300.0;		[%] 30.0	Overspeed percentage before initiating safety system alarm (shut-down) 
+       constant  46  3.5;		[m/s^2] 1.5	Max low-pass filtered tower top acceleration level before initiating turbine controller alarm (shut-down)
+   ;   Turbine parameter--------------------------------------------------------
+       constant  47 26.64;		[m]	Nominal rotor diameter 			changed to suit rotor
+   ;   Parameters for rotor inertia reduction in variable speed region--------------------------------------------------------
+       constant  48 0.0;		[Nm/(rad/s^2)] Proportional gain on rotor acceleration in variable speed region  (not used when zero)
+   ;   Parameters for alternative partial load controller with PI regulated TSR tracking
+       constant  49 10.30;		[-]	Optimal tip speed ratio  (only used when K=constant 11 = 0 otherwise  Qg=K*Omega^2 is used)
+                                ; (only used when K=constant 11 = 0 otherwise  Qg=K*Omega^2 is used)
+   ;   Parameters for adding aerodynamic drivetrain damping on gain scheduling--------------------------------------------------------
+       constant  50 0.0;		[Nm/(rad/s)] Proportional gain of aerodynamic DT damping at the operational point of zero pitch angle  (not used when zero)
+       constant  51 0.0;		KK1 [deg] Coefficient of linear term in aerodynamic DT damping scheduling 
+       constant  52 0.0;		KK2 [deg^2]	Coefficient of quadratic term in aerodynamic DT damping scheduling 
+       ;  
+   	end init;
+   ;
+      begin output; 
+        general time; [s]
+        constraint bearing1	shaft_rot_right 1 only 2;	       [rad/s] Drivetrain speed 
+        constraint bearing2	pitch1_right 1 only 1;	       [rad]
+        constraint bearing2	pitch2_right 1 only 1;	       [rad]
+        constraint bearing2	pitch3_right 1 only 1;	       [rad]
+        wind free_wind	1 -13.985 0 -20; [m] Global coordinates at hub height
+        dll type2_dll generator_servo_right inpvec 2 ;       Elec. power from generator servo .dll
+        dll type2_dll generator_servo_right inpvec 8 ;       Grid state flag from generator servo .dll
+        mbdy state	acc tower 7 1.0 global only 1;     [m/s^2] Tower top x-acceleration 
+        mbdy state	acc tower 7 1.0 global only 2;     [m/s^2] Tower top y-acceleration 
+      end output;
+       end type2_dll;	
+   ;;----------------------------------------------------------------------------------
+       begin type2_dll;
+         name generator_servo_right;
+         filename  ./control/generator_servo_right_64.dll ;
+         dll_subroutine_init	init_generator_servo;
+         dll_subroutine_update	update_generator_servo;
+         arraysizes_init    100   1 ;    	7 1;
+         arraysizes_update  100 100 ;    	4 8;
+         begin init; 
+           constant	1 20.0;			[Hz] Frequency of 2nd order servo model of generator-converter system 
+           constant	2 0.9;			[-] Damping ratio 2nd order servo model of generator-converter system 
+           constant	3 3.3235e4;	    [Nm] Maximum allowable LSS torque (pull-out torque)     						changed
+           constant	4 0.915;			[-] Generator efficiency 			
+           constant   5 15.272;          [-] Gearratio DTU 10MW htc file     changed to NREL 5MW gear ratio
+           constant	6 0.0;			[s] Time for half value in softstart of torque 
+           constant	7 1000;		
+         end init;	
+   ;
+         begin output; 
+           general time;							 [s] Time 
+            dll type2_dll dtu_we_controller_right inpvec 1 ; Electrical torque reference [Nm]        
+           constraint bearing1	shaft_rot_right 1 only 2;	 [rad/s] Generator LSS speed 
+           mbdy momentvec	shaft_right 1 -1 shaft_right only 3;  [kNm] Shaft moment  (Qshaft)
+         end output;	
+   ;
+         begin actions; 
+           mbdy	moment_int shaft_right 1 3 shaft_right towertop_right 2;	 [Nm] Generator LSS torque 
+         end actions;
+         ;
+       end type2_dll;	
+   ;;----------------------------------------------------------------------------------
+       begin type2_dll;
+         name mech_brake_right;
+         filename  ./control/mech_brake_right_64.dll ;
+         dll_subroutine_init	init_mech_brake;
+         dll_subroutine_update	update_mech_brake;
+         arraysizes_init    100   1 ;   	7 1;
+         arraysizes_update  100 100 ;   	4 6;
+         begin init;
+           constant	1 1.0e4;	[Nm] Fully deployed maximum brake torque 									changed 
+           constant	2  100.0;	Parameter alpha used in Q = tanh(omega*alpha), typically 1e2/Omega_nom		changed from 100
+           constant	3    0.25;	[s]	Delay time for before brake starts to deploy- from 5MW*1P_5/1P_10    changed from 0.5 to 0.025 for 0.25MW
+           constant	4    0.6;	[s]	Time for brake to become fully deployed 
+         end init;	
+   ;
+         begin output; 
+           general time;	                            [s] Time 
+           constraint bearing1	shaft_rot_right 1 only 2;	    [rad/s] Generator LSS speed 
+           dll type2_dll dtu_we_controller_right inpvec 25 ; [0,1] Command to deploy mechanical disc brake 
+         end output;	
+   ;
+         begin actions; 
+           mbdy	moment_int shaft_right 1 3 shaft_right towertop_right 2;	[Nm] Brake LSS torque 
+         end actions;
+         ;
+       end type2_dll;	
+   ;;----------------------------------------------------------------------------------
+       begin type2_dll;
+         name servo_with_limits_right;
+         filename  ./control/servo_with_limits_right_64.dll ;
+         dll_subroutine_init	init_servo_with_limits;
+         dll_subroutine_update	update_servo_with_limits;
+         arraysizes_init    100   1 ;  	10 1;
+         arraysizes_update  100 100 ;  	5 9;
+         begin init; 
+           constant	1    3;			[-] Number of blades 
+           constant	2    1.0;		[Hz] Frequency of 2nd order servo model of pitch system 			changed from 1.0
+           constant	3    0.7;		[-] Damping ratio 2nd order servo model of pitch system 
+           constant	4    5.0;		[deg/s] 10.0 Max. pitch speed 		changed from 5.0
+           constant	5    15.0;		[deg/s^2] 15.0 Max. pitch acceleration 
+           constant	6    0;		[deg] Min. pitch angle 					changed from -5
+           constant	7    90;		[deg] Max. pitch angle 				changed from 90
+          constant	8    10000.0;	[s] Time for pitch runaway   
+          constant	9   -1.0;		[s] Time for stuck blade 1 	
+          constant	10  0.0;		[deg] Angle of stuck blade 1  (if > 90 deg then blade is stuck at instantaneous angle)	
+         end init;
+         ;
+         begin output; 
+           general time;		    [s] Time                         
+           dll type2_dll dtu_we_controller_right inpvec 2  ; [rad] Pitch1 demand angle   
+           dll type2_dll dtu_we_controller_right inpvec 3  ; [rad] Pitch2 demand angle 
+           dll type2_dll dtu_we_controller_right inpvec 4  ; [rad] Pitch3 demand angle 
+           dll type2_dll dtu_we_controller_right inpvec 26 ; [0=off/1=on] Flag for emergency pitch stop
+         end output;	
+   ;
+         begin actions; 
+           constraint	bearing2 angle pitch1_right;	[rad] Angle pitch1 bearing    
+           constraint	bearing2 angle pitch2_right;	[rad] Angle pitch2 bearing   
+           constraint	bearing2 angle pitch3_right;	[rad] Angle pitch3 bearing   
+         end actions;
+         ;
+       end type2_dll;	
+   ;----------------------------------------------------------------------------------
+   ;----------------------------------------------------------------------------------
+     end dll;
+;
+;---------------------------------------------------------------------------------------------------------------------------------------------------------------- 
+;
+begin output ;
+  filename ./res/Dual_Rotor_250kW_contra2_25ms;
+  time 0 200 ;
+  data_format  hawc_binary;
+  buffer 1 ;
+;
+  general time;
+  ;
+  constraint bearing1 shaft_rot_left 2; angle and angle velocity 
+  constraint bearing2 pitch1_left 5;    angle and angle velocity 
+  constraint bearing2 pitch2_left 5;    angle and angle velocity 
+  constraint bearing2 pitch3_left 5;    angle and angle velocity 
+  ;
+  constraint bearing1 shaft_rot_right 2; angle and angle velocity 
+  constraint bearing2 pitch1_right 5;    angle and angle velocity 
+  constraint bearing2 pitch2_right 5;    angle and angle velocity 
+  constraint bearing2 pitch3_right 5;    angle and angle velocity 
+  ;
+  ; wind ---------------------------------------------------------
+  wind free_wind	 1  -13.985   0.0  -20; hub-height of left rotor (local wind at fixed position: coo (1=global,2=non-rotation rotor coo.), pos x, pos y, pos z)
+  wind free_wind     2  -13.985   0.0  -20;  hub-height of left rotor (local wind at fixed position: coo (1=global,2=non-rotation rotor coo.), pos x, pos y, pos z   )
+  wind free_wind_hor 1  -13.985   0.0  -20 ; hub-height of left rotor Horizontal wind component velocity and direction : coo (1=global,2=non-rotation rotor coo.), x always horizontal, y always out-of-plane)
+  ;
+  wind free_wind	 1  13.985  0.0  -20; hub-height of right rotor (local wind at fixed position: coo (1=global,2=non-rotation rotor coo.), pos x, pos y, pos z)
+  wind free_wind     2  13.985  0.0  -20;  hub-height of right rotor (local wind at fixed position: coo (1=global,2=non-rotation rotor coo.), pos x, pos y, pos z   )
+  wind free_wind_hor 1  13.985  0.0  -20 ; hub-height of right rotor Horizontal wind component velocity and direction : coo (1=global,2=non-rotation rotor coo.), x always horizontal, y always out-of-plane)
+  ;
+  ; Tower-----------------------------------------------------------
+;  mbdy forcevec  tower 1 1 tower; tower base   
+  mbdy momentvec tower 1 1 tower; tower base
+;  mbdy momentvec tower 8 1 tower; tower top
+;  mbdy forcevec tower 8 1 tower; tower top
+;  mbdy state pos tower 8 1 tower; tower top
+;
+; arm-----------------------------------------------------------
+;  
+mbdy forcemomentvec_interp arm c2_def global 0.000 1.0;
+mbdy forcemomentvec_interp arm c2_def global 13.985 1.0;
+mbdy forcemomentvec_interp arm c2_def global 29.970 1.0;
+;
+mbdy state pos arm 1 0.0 tower; 0 from front left rotor (off)
+mbdy state pos arm 2 0.0 tower; 0.025 
+mbdy state pos arm 3 0.0 tower; 0.05 
+mbdy state pos arm 4 0.0 tower; 0.075 
+mbdy state pos arm 5 0.0 tower; 0.1 
+mbdy state pos arm 6 0.0 tower; 0.2
+mbdy state pos arm 7 0.0 tower; 0.3
+mbdy state pos arm 8 0.0 tower; 0.4
+mbdy state pos arm 9 0.0 tower; 0.5
+mbdy state pos arm 10 0.0 tower; 0.6
+mbdy state pos arm 11 0.0 tower; 0.7
+mbdy state pos arm 12 0.0 tower; 0.8
+mbdy state pos arm 13 0.0 tower; 0.9
+mbdy state pos arm 14 0.0 tower; 0.925
+mbdy state pos arm 15 0.0 tower; 0.95
+mbdy state pos arm 16 0.0 tower; 0.975   
+mbdy state pos arm 16 1.0 tower; 1   from front right rotor
+;
+mbdy state acc arm 1 0.0 tower; 0 from front left rotor (off)
+mbdy state acc arm 2 0.0 tower; 0.025
+mbdy state acc arm 3 0.0 tower; 0.05
+mbdy state acc arm 4 0.0 tower; 0.075
+mbdy state acc arm 5 0.0 tower; 0.1 
+mbdy state acc arm 6 0.0 tower; 0.2
+mbdy state acc arm 7 0.0 tower; 0.3
+mbdy state acc arm 8 0.0 tower; 0.4
+mbdy state acc arm 9 0.0 tower; 0.5
+mbdy state acc arm 10 0.0 tower; 0.6
+mbdy state acc arm 11 0.0 tower; 0.7
+mbdy state acc arm 12 0.0 tower; 0.8
+mbdy state acc arm 13 0.0 tower; 0.9
+mbdy state acc arm 14 0.0 tower; 0.925
+mbdy state acc arm 15 0.0 tower; 0.95
+mbdy state acc arm 16 0.0 tower; 0.975
+mbdy state acc arm 16 1.0 tower; 1 from front right rotor
+mbdy state acc tower 8 1 tower; top of tower
+;
+ ;-----------------------------------------------------------------------------------------------------------
+ ; --------------------left_rotor--------------------------------------------------------------------------
+ ;Aerodynamics ----------- 
+  ;
+ aero_mr alfa    left_rotor 1 6.5; % blade-1 50% span
+ aero_mr cl      left_rotor 1 6.5;
+ aero_mr cd      left_rotor 1 6.5;
+ aero_mr alfa    left_rotor 1 13; blade-1 100% span
+ aero_mr cl      left_rotor 1 13;
+ aero_mr cd      left_rotor 1 13;
+ aero_mr omega   left_rotor;
+ aero_mr torque  left_rotor;
+ aero_mr power   left_rotor;
+ aero_mr thrust  left_rotor;
+ aero_mr azimuth left_rotor  1 ; Azimuth angle of selected blade (zero is vertical upwards)
+ aero_mr lambda	 left_rotor;
+ ;aero_mr rotor_left windspeed  3 1 1 26.5;   wind seen from the blade: coo(1=local ae,2=blade,3=global,4=rotor polar), blade number, component xyz, blade radius
+ ;aero_mr rotor_left windspeed  3 1 2 26.5;  
+ ;aero_mr rotor_left windspeed  3 1 3 26.5;
+  ;
+  ;forces/moments/states
+  ;mbdy momentvec blade1_left 3  1 blade1_left # blade 1 root ;
+  ;mbdy momentvec blade2_left 1  1 blade2_left # blade 2 root ;
+  ;mbdy momentvec blade3_left 1  1 blade3_left # blade 3 root ;
+  ;mbdy momentvec towertop_left 1 2 towertop_left # yaw bearing ;
+  ;mbdy momentvec blade1_left 10 1 local # blade 1 50% local e coo ;
+  ;mbdy momentvec hub1_left 1  2 hub1_left # m_blade1_center_root_fr_hub1_center non-pitching ;
+  ;mbdy forcevec  blade1_left 1  1 blade1_left # blade 1 root ;
+  ;mbdy forcevec  hub1_left 1  2 hub1_left # f_blade1_center_root_fr_hub1_center non-pitching ;
+  ;mbdy state pos blade1_left  18 1.0 global # blade 1 tip pos ;
+  mbdy state pos blade1_left  18 1.0 blade1_left # blade 1 tip pos ;
+  ;mbdy state pos blade1_left  18 1.0 hub1_left # blade 1 tip pos hub coo ;
+  ;mbdy state pos blade2_left  18 1.0 global # blade 1 tip pos ;
+  mbdy state pos blade2_left  18 1.0 blade2_left # blade 2 tip pos ;
+  ;mbdy state pos blade2_left  18 1.0 hub2_left # blade 2 tip pos hub coo;
+  ;mbdy state pos blade3_left  18 1.0 global # blade 1 tip pos ;
+  mbdy state pos blade3_left  18 1.0 blade3_left # blade 3 tip pos ;
+  ;mbdy state pos blade3_left  18 1.0 hub3_left # blade 3 tip pos hub coo; 
+  ;mbdy momentvec shaft_left 4 1  shaft_left # main bearing ;
+  ;mbdy momentvec towertop_left 1 1 towertop_left # m_towertop_yaw_bearing_fr_towertop;
+  ;mbdy momentvec towertop_left 1 1 global # m_towertop_yaw_bearing_fr_global ;
+  ;mbdy forcevec  towertop_left 1 2 towertop_left # yaw bering ;
+  ;mbdy forcevec  towertop_left 1 2 global # yaw bering ;
+  ;mbdy state pos towertop_left   1 1.0 global # tower top flange position ;   
+  ;
+ ;-----------------------------------------------------------------------------------------------------------
+ ; --------------------right_rotor--------------------------------------------------------------------------
+ ;Aerodynamics ----------- 
+  ;
+ aero_mr alfa    right_rotor 1 6.5; % blade-1 50% span
+ aero_mr cl      right_rotor 1 6.5;
+ aero_mr cd      right_rotor 1 6.5;
+ aero_mr alfa    right_rotor 1 13; blade-1 100% span
+ aero_mr cl      right_rotor 1 13;
+ aero_mr cd      right_rotor 1 13;
+ aero_mr omega   right_rotor;
+ aero_mr torque  right_rotor;
+ aero_mr power   right_rotor;
+ aero_mr thrust  right_rotor;
+ aero_mr azimuth right_rotor  1 ; Azimuth angle of selected blade (zero is vertical upwards)
+ aero_mr lambda	 right_rotor;
+ ;aero_mr windspeed rotor_right 3 1 1 26.5;   wind seen from the blade: coo(1=local ae,2=blade,3=global,4=rotor polar), blade number, component xyz, blade radius
+ ;aero_mr windspeed rotor_right 3 1 2 26.5;  
+ ;aero_mr windspeed rotor_right 3 1 3 26.5;
+  ;
+  ;forces/moments/states
+  ;mbdy momentvec blade1_right 3  1 blade1_right # blade 1 root ;
+  ;mbdy momentvec blade2_right 1  1 blade2_right # blade 2 root ;
+  ;mbdy momentvec blade3_right 1  1 blade3_right # blade 3 root ;
+  ;mbdy momentvec towertop_right 1 2 towertop_right # yaw bearing ;
+  ;mbdy momentvec blade1_right 10 1 local # blade 1 50% local e coo ;
+  ;mbdy momentvec hub1_right 1  2 hub1_right # m_blade1_center_root_fr_hub1_center non-pitching ;
+  ;mbdy forcevec  blade1_right 1  1 blade1_right # blade 1 root ;
+  ;mbdy forcevec  hub1_right 1  2 hub1_right # f_blade1_center_root_fr_hub1_center non-pitching ;
+  ;mbdy state pos blade1_right  18 1.0 global # blade 1 tip pos ;
+  mbdy state pos blade1_right  18 1.0 blade1_right # blade 1 tip pos ;
+  ;mbdy state pos blade1_right  18 1.0 hub1_right # blade 1 tip pos hub coo ;
+  ;mbdy state pos blade2_right  18 1.0 global # blade 1 tip pos ;
+  mbdy state pos blade2_right  18 1.0 blade2_right # blade 2 tip pos ;
+  ;mbdy state pos blade2_right  18 1.0 hub2_right # blade 2 tip pos hub coo;
+  ;mbdy state pos blade3_right  18 1.0 global # blade 1 tip pos ;
+  mbdy state pos blade3_right  18 1.0 blade3_right # blade 3 tip pos ;
+  ;mbdy state pos blade3_right  18 1.0 hub3_right # blade 3 tip pos hub coo; 
+  ;mbdy momentvec shaft_right 4 1  shaft_right # main bearing ;
+  ;mbdy momentvec towertop_right 1 1 towertop_right # m_towertop_yaw_bearing_fr_towertop;
+  ;mbdy momentvec towertop_right 1 1 global # m_towertop_yaw_bearing_fr_global ;
+  ;mbdy forcevec  towertop_right 1 2 towertop_right # yaw bering ;
+  ;mbdy forcevec  towertop_right 1 2 global # yaw bering ;
+  ;mbdy state pos towertop_right   1 1.0 global # tower top flange position ;  
+;--------------------------------------------------------------------------
+ ; ------left_rotor Controller ---------------------------------------------
+   dll type2_dll dtu_we_controller_left inpvec 1  #  1: [Nm] Generator torque reference (Electrical) ;
+   dll type2_dll dtu_we_controller_left inpvec 2  #  2: [rad] Pitch angle reference of blade 1       ;
+   dll type2_dll dtu_we_controller_left inpvec 3  #  3: [rad] Pitch angle reference of blade 2       ;
+   dll type2_dll dtu_we_controller_left inpvec 4  #  4: [rad] Pitch angle reference of blade 3       ;
+   dll type2_dll dtu_we_controller_left inpvec 5  #  5: [W] Power reference                         ;
+   dll type2_dll dtu_we_controller_left inpvec 6  #  6: [m/s] Filtered wind speed                   ;
+   dll type2_dll dtu_we_controller_left inpvec 7  #  7: [rad/s] Filtered rotor speed                           ;
+   dll type2_dll dtu_we_controller_left inpvec 8  #  8: [rad/s] Filtered rotor speed error for torque          ;
+   dll type2_dll dtu_we_controller_left inpvec 9  #  9: [rad/s] Bandpass filtered rotor speed                  ;
+   dll type2_dll dtu_we_controller_left inpvec 10  # 10:[Nm] Proportional term of torque contr.                ;
+   dll type2_dll dtu_we_controller_left inpvec 11  # 11:[Nm]         Integral term of torque controller        ;
+   dll type2_dll dtu_we_controller_left inpvec 12  # 12:[Nm]         Minimum limit of torque                   ;
+   dll type2_dll dtu_we_controller_left inpvec 13  # 13:[Nm]         Maximum limit of torque                   ;
+   dll type2_dll dtu_we_controller_left inpvec 14  # 14:[-]          Torque limit switch based on pitch        ;
+   dll type2_dll dtu_we_controller_left inpvec 15  # 15:[rad/s]      Filtered rotor speed error for pitch      ;
+   dll type2_dll dtu_we_controller_left inpvec 16  # 16:[W]          Power error for pitch                     ;
+   dll type2_dll dtu_we_controller_left inpvec 17  # 17:[rad]        Proportional term of pitch controller     ;
+   dll type2_dll dtu_we_controller_left inpvec 18  # 18:[rad]        Integral term of pitch controller         ;
+   dll type2_dll dtu_we_controller_left inpvec 19  # 19:[rad]        Minimum limit of pitch                    ;
+   dll type2_dll dtu_we_controller_left inpvec 20  # 20:[rad]        Maximum limit of pitch                    ;
+   dll type2_dll dtu_we_controller_left inpvec 21  # 21:[Nm]         Torque reference from DT damper           ;
+   dll type2_dll dtu_we_controller_left inpvec 22  # 22:[-]          Status signal                             ;
+   dll type2_dll dtu_we_controller_left inpvec 23  # 23:[rad/s]      Total added pitch rate                    ;
+   dll type2_dll dtu_we_controller_left inpvec 24  # 24:[rad]        Filtered pitch angle                      ;
+   dll type2_dll dtu_we_controller_left inpvec 25  # 25:[0=off/1=on] Flag for mechnical brake                  ;
+   dll type2_dll dtu_we_controller_left inpvec 26  # 26:[0=off/1=on] Flag for emergency pitch stop             ;
+   dll type2_dll dtu_we_controller_left inpvec 27  # 27:[m/s^2]      LP filtered acceleration level            ;
+   dll type2_dll dtu_we_controller_left inpvec 28  # 28:[-]          Rotor speed exlusion zone region          ;
+   dll type2_dll dtu_we_controller_left inpvec 29  # 29:[m/s^2]      Filtered tower top acc. for tower damper  ;
+   dll type2_dll dtu_we_controller_left inpvec 30  # 30:[rad]        Reference pitch from tower damper         ;
+   dll type2_dll dtu_we_controller_left inpvec 31  # 31:[rad]        Monitored average of reference pitch      ;
+   dll type2_dll dtu_we_controller_left inpvec 32  # 32:[rad]        Monitored ave. of pitch (largest devia.)  ;
+   dll type2_dll generator_servo_left inpvec 1  # [Nm] Generator LSS torque;
+   dll type2_dll generator_servo_left inpvec 2  # [W] Generator Pelec ;
+   dll type2_dll generator_servo_left inpvec 3  # [Nm] Mframe ;
+   dll type2_dll generator_servo_left inpvec 4  # [Nm] Generator HSS torque;
+   dll type2_dll generator_servo_left inpvec 5  # [kW]Generator Pmech  ;
+   dll type2_dll generator_servo_left inpvec 6  # [] Filtered Gen speed ;
+   dll type2_dll generator_servo_left inpvec 7  # [-] Resulting Eff ;
+   dll type2_dll generator_servo_left inpvec 8  # [-] Grid flag ;
+   dll type2_dll mech_brake_left outvec 1 # [Nm] Brake torque ;
+ ;-------------------------------------------------------------------------------------------------
+ ;
+ ;--------------------------------------------------------------------------
+ ; ------right_rotor Controller ---------------------------------------------
+   dll type2_dll dtu_we_controller_right inpvec 1  #  1: [Nm] Generator torque reference (Electrical) ;
+   dll type2_dll dtu_we_controller_right inpvec 2  #  2: [rad] Pitch angle reference of blade 1       ;
+   dll type2_dll dtu_we_controller_right inpvec 3  #  3: [rad] Pitch angle reference of blade 2       ;
+   dll type2_dll dtu_we_controller_right inpvec 4  #  4: [rad] Pitch angle reference of blade 3       ;
+   dll type2_dll dtu_we_controller_right inpvec 5  #  5: [W] Power reference                         ;
+   dll type2_dll dtu_we_controller_right inpvec 6  #  6: [m/s] Filtered wind speed                   ;
+   dll type2_dll dtu_we_controller_right inpvec 7  #  7: [rad/s] Filtered rotor speed                           ;
+   dll type2_dll dtu_we_controller_right inpvec 8  #  8: [rad/s] Filtered rotor speed error for torque          ;
+   dll type2_dll dtu_we_controller_right inpvec 9  #  9: [rad/s] Bandpass filtered rotor speed                  ;
+   dll type2_dll dtu_we_controller_right inpvec 10  # 10:[Nm] Proportional term of torque contr.                ;
+   dll type2_dll dtu_we_controller_right inpvec 11  # 11:[Nm]         Integral term of torque controller        ;
+   dll type2_dll dtu_we_controller_right inpvec 12  # 12:[Nm]         Minimum limit of torque                   ;
+   dll type2_dll dtu_we_controller_right inpvec 13  # 13:[Nm]         Maximum limit of torque                   ;
+   dll type2_dll dtu_we_controller_right inpvec 14  # 14:[-]          Torque limit switch based on pitch        ;
+   dll type2_dll dtu_we_controller_right inpvec 15  # 15:[rad/s]      Filtered rotor speed error for pitch      ;
+   dll type2_dll dtu_we_controller_right inpvec 16  # 16:[W]          Power error for pitch                     ;
+   dll type2_dll dtu_we_controller_right inpvec 17  # 17:[rad]        Proportional term of pitch controller     ;
+   dll type2_dll dtu_we_controller_right inpvec 18  # 18:[rad]        Integral term of pitch controller         ;
+   dll type2_dll dtu_we_controller_right inpvec 19  # 19:[rad]        Minimum limit of pitch                    ;
+   dll type2_dll dtu_we_controller_right inpvec 20  # 20:[rad]        Maximum limit of pitch                    ;
+   dll type2_dll dtu_we_controller_right inpvec 21  # 21:[Nm]         Torque reference from DT damper           ;
+   dll type2_dll dtu_we_controller_right inpvec 22  # 22:[-]          Status signal                             ;
+   dll type2_dll dtu_we_controller_right inpvec 23  # 23:[rad/s]      Total added pitch rate                    ;
+   dll type2_dll dtu_we_controller_right inpvec 24  # 24:[rad]        Filtered pitch angle                      ;
+   dll type2_dll dtu_we_controller_right inpvec 25  # 25:[0=off/1=on] Flag for mechnical brake                  ;
+   dll type2_dll dtu_we_controller_right inpvec 26  # 26:[0=off/1=on] Flag for emergency pitch stop             ;
+   dll type2_dll dtu_we_controller_right inpvec 27  # 27:[m/s^2]      LP filtered acceleration level            ;
+   dll type2_dll dtu_we_controller_right inpvec 28  # 28:[-]          Rotor speed exlusion zone region          ;
+   dll type2_dll dtu_we_controller_right inpvec 29  # 29:[m/s^2]      Filtered tower top acc. for tower damper  ;
+   dll type2_dll dtu_we_controller_right inpvec 30  # 30:[rad]        Reference pitch from tower damper         ;
+   dll type2_dll dtu_we_controller_right inpvec 31  # 31:[rad]        Monitored average of reference pitch      ;
+   dll type2_dll dtu_we_controller_right inpvec 32  # 32:[rad]        Monitored ave. of pitch (largest devia.)  ;
+   dll type2_dll generator_servo_right inpvec 1  # [Nm] Generator LSS torque;
+   dll type2_dll generator_servo_right inpvec 2  # [W] Generator Pelec ;
+   dll type2_dll generator_servo_right inpvec 3  # [Nm] Mframe ;
+   dll type2_dll generator_servo_right inpvec 4  # [Nm] Generator HSS torque;
+   dll type2_dll generator_servo_right inpvec 5  # [kW]Generator Pmech  ;
+   dll type2_dll generator_servo_right inpvec 6  # [] Filtered Gen speed ;
+   dll type2_dll generator_servo_right inpvec 7  # [-] Resulting Eff ;
+   dll type2_dll generator_servo_right inpvec 8  # [-] Grid flag ;
+   dll type2_dll mech_brake_right outvec 1 # [Nm] Brake torque ;
+ ;-------------------------------------------------------------------------------------------------
+end output;
+;
+exit;
